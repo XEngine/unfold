@@ -43,15 +43,15 @@ jobs:
       - name: Install Rust
         shell: pwsh
         run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          rustup show active-toolchain
+          if ($LASTEXITCODE -ne 0) { throw 'Could not install the pinned Rust toolchain.' }
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: windows-rust-${{ hashFiles('Cargo.lock') }}
+          key: windows-rust-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
           restore-keys: windows-rust-
       - name: Format, lint, and test
         shell: pwsh

@@ -89,7 +89,8 @@ Update status appears in Settings > Updates. Logs and downloads live in
 download against GitHub metadata and does not replace publisher code signing.
 
 The [Windows workflow](.github/workflows/windows.yml) tests and builds an unsigned
-installer on every push and pull request. Download development installers from
+installer on every push and pull request, using the tested compiler pinned in
+`rust-toolchain.toml`. Download development installers from
 the workflow's artifacts. Pushing a `v<version>` tag or publishing a matching
 GitHub Release also attaches the installer and `SHA256SUMS.txt` to that release.
 The tag must match Cargo's stable `major.minor.patch` version. A tag-created
