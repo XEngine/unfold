@@ -1,0 +1,79 @@
+name: Publish Windows release
+
+on:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing stable tag, for example v0.6.1'
+        required: true
+        type: string
+      dry_run:
+        description: 'Verify artifact reuse without changing a release'
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Find successful build for the tagged commit
+        id: source
+        shell: pwsh
+        run: ./scripts/find-release-build.ps1 -Repository $env:GH_REPO -Tag $env:RELEASE_TAG
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          artifact-ids: ${{ steps.source.outputs.artifact_id }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Verify reused installer
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.source.outputs.version }}
+        run: |
+          $file = "Unfold-Setup-$env:VERSION-x64.exe"
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "dist/$file").Hash.ToLowerInvariant()
+          $expected = (Get-Content -LiteralPath dist/SHA256SUMS.txt -Raw).Trim()
+          if ($expected -ne "$hash  $file") { throw 'Installer checksum mismatch.' }
+          if ((Get-Item -LiteralPath "dist/$file").VersionInfo.ProductVersion -ne $env:VERSION) { throw 'Installer product version mismatch.' }
+          "Reused $file from commit ${{ steps.source.outputs.commit }} without compiling."
+      - name: Publish installer to GitHub Releases
+        if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.source.outputs.version }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          gh release view $tag --json tagName *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --verify-tag --draft --title "Unfold $env:VERSION" --generate-notes
+            if ($LASTEXITCODE -ne 0) { throw 'Could not create draft release.' }
+          }
+          gh release upload $tag "dist/Unfold-Setup-$env:VERSION-x64.exe" dist/SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not upload release assets.' }
+          $draft = gh release view $tag --json isDraft --jq .isDraft
+          if ($draft -eq 'true') {
+            gh release edit $tag --draft=false --latest
+            if ($LASTEXITCODE -ne 0) { throw 'Could not publish release.' }
+          }

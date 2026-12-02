@@ -88,14 +88,27 @@ Update status appears in Settings > Updates. Logs and downloads live in
 `HKCU\Software\Unfold\Updater`. Installers remain unsigned: SHA-256 verifies the
 download against GitHub metadata and does not replace publisher code signing.
 
-The [Windows workflow](.github/workflows/windows.yml) tests and builds an unsigned
-installer on every push and pull request, using the tested compiler pinned in
-`rust-toolchain.toml`. Download development installers from
-the workflow's artifacts. Pushing a `v<version>` tag or publishing a matching
-GitHub Release also attaches the installer and `SHA256SUMS.txt` to that release.
+The [Windows build workflow](.github/workflows/windows.yml) tests and builds an
+unsigned installer on branch pushes and pull requests, using the compiler pinned
+in `rust-toolchain.toml`. Download development installers from its artifacts.
+Pushing a `v<version>` tag or publishing a matching GitHub Release starts a
+separate [publisher](.github/workflows/release.yml). It reuses the successful
+branch/manual build for that exact commit, waits if that build is running, and
+attaches its installer and `SHA256SUMS.txt` without invoking Rust again. PR builds,
+failed builds, artifacts for other commits, and expired artifacts are rejected.
 The tag must match Cargo's stable `major.minor.patch` version. A tag-created
 release stays a draft until the build and asset upload succeed. Published stable
 releases become the update channel; branch build artifacts do not.
+
+If a tag has no successful branch build or its artifact has expired, run
+**Windows build** manually at that tag, then rerun the publisher. The publisher's
+manual **dry_run** option validates artifact selection, download, checksum, and
+installer version without changing a release.
+
+Build caches restore the latest compatible compiler/dependency state and save a
+new snapshot per commit. Release builds use ThinLTO to reduce optimization/link
+cost. A cold GPUI/dependency build is still substantially slower than a cached
+build. These changes do not remove lint or test checks.
 
 To prepare and publish the next release from a clean, committed working tree:
 

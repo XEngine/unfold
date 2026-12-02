@@ -41,5 +41,5 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Commit push failed.' }
     git push origin "v$Version"
     if ($LASTEXITCODE -ne 0) { throw 'Release tag push failed.' }
-    Write-Output "Pushed v$Version. GitHub Actions will test, build, and publish the installer."
+    Write-Output "Pushed v$Version. Windows build compiles once; the publisher waits for and reuses its installer."
 } finally { Pop-Location }
