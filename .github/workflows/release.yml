@@ -56,7 +56,8 @@ jobs:
           $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "dist/$file").Hash.ToLowerInvariant()
           $expected = (Get-Content -LiteralPath dist/SHA256SUMS.txt -Raw).Trim()
           if ($expected -ne "$hash  $file") { throw 'Installer checksum mismatch.' }
-          if ((Get-Item -LiteralPath "dist/$file").VersionInfo.ProductVersion -ne $env:VERSION) { throw 'Installer product version mismatch.' }
+          $productVersion = (Get-Item -LiteralPath "dist/$file").VersionInfo.ProductVersionRaw
+          if ($productVersion -ne [version]"$env:VERSION.0") { throw "Installer product version mismatch: $productVersion" }
           "Reused $file from commit ${{ steps.source.outputs.commit }} without compiling."
       - name: Publish installer to GitHub Releases
         if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
