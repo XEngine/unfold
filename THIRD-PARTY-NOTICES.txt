@@ -1,0 +1,12 @@
+Unfold uses GPUI, an Apache-2.0 licensed UI framework by Zed Industries.
+https://github.com/zed-industries/zed/tree/main/crates/gpui
+The password input is adapted from GPUI 0.2.2 examples/input.rs, under Apache-2.0.
+The Apache 2.0 license is included in licenses/Apache-2.0.txt.
+
+This installer includes the unmodified 7-Zip command-line program and codec DLL
+by Igor Pavlov. 7-Zip is licensed under the GNU LGPL, with BSD-licensed components
+and an unRAR license restriction. Full terms are in engine/License.txt.
+7-Zip source code, downloads, and license information: https://www.7-zip.org/
+The bundled 7z.exe and 7z.dll can be replaced with compatible versions.
+
+Unfold is not affiliated with or endorsed by 7-Zip or Zed Industries.
