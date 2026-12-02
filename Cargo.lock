@@ -4928,7 +4928,7 @@ dependencies = [
 
 [[package]]
 name = "unfold"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "fs2",
  "gpui",
@@ -4947,7 +4947,7 @@ dependencies = [
 
 [[package]]
 name = "unfold-shell"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "windows",
  "windows-core",

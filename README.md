@@ -9,7 +9,7 @@ are preserved; another extraction creates `photos (2)` instead of overwriting.
 ## Install
 
 Download the installer from [GitHub Releases](https://github.com/XEngine/unfold/releases/latest),
-or run a local `dist/Unfold-Setup-0.6.0-x64.exe`. The per-user installer bundles 7-Zip, adds a
+or run a local `dist/Unfold-Setup-0.6.1-x64.exe`. The per-user installer bundles 7-Zip, adds a
 Start menu shortcut, registers archive types, and offers a desktop shortcut.
 Requires Windows 10 1809 or newer, x64 compatibility, and graphics support for
 GPUI. No administrator access or separate 7-Zip installation is needed.
@@ -100,7 +100,7 @@ releases become the update channel; branch build artifacts do not.
 To prepare and publish the next release from a clean, committed working tree:
 
 ```powershell
-.\scripts\release.ps1 -Version 0.6.1
+.\scripts\release.ps1 -Version 0.6.2
 ```
 
 The script updates package/resource/documentation versions, validates the project,
